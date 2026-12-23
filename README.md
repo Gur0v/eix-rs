@@ -1,46 +1,86 @@
-# eix in Rust
+# eix-rs
 
-A port of [eix](https://github.com/vaeth/eix) 0.36.9: search and query Gentoo's ebuilds.
-It contains `eix`, `eix-update`, `eix-diff`, `eix-header`, `eix-drop-permissions`,
-`masked-packages` and `versionsort` as one binary, which looks at the name it is called by.
-The shell scripts (`eix-sync` etc.), manpages, translations and completions are those of the original.
-Options, configuration, output and the database format are the same: both versions can read
-each other's database.
+Search and query ebuilds, rewritten in Rust.
 
-## Build and install
+This is a port of [eix](https://github.com/vaeth/eix) with the same options, configuration,
+output and database format. It doesn't need C++, protobuf or autotools, but you still get to
+compile it yourself.
 
-    git clone https://github.com/Gur0v/eix-rs
-    cd eix-rs
+## Requirements
 
-This needs a Rust toolchain, `msgfmt` (gettext) and libsqlite3.
+| Package | Needed for |
+|---|---|
+| `>=dev-lang/rust-1.89` or `rust-bin` | building |
+| `sys-devel/gettext` | building the translations |
+| `dev-db/sqlite` | the sqlite cache methods (optional) |
+| `app-shells/push`, `app-shells/quoter` | `eix-sync`, `eix-remote` and other scripts |
 
-    make
-    make install                    # PREFIX=/usr, DESTDIR= can be overridden
-    make CARGOFLAGS=--no-default-features   # without the sqlite cache methods
+```sh
+emerge --ask --noreplace sys-devel/gettext dev-db/sqlite app-shells/push app-shells/quoter
+```
 
-As with the original, `bash/eix` (completion) and `tmpfiles.d/eix.conf` (creates
-`/var/cache/eix`) are left for the package manager to install.
-Some scripts need [push](https://github.com/vaeth/push) and [quoter](https://github.com/vaeth/quoter).
+## Installation
 
-Defaults like `EIX_USER` or `PORTAGE_ROOTPATH_DEFAULT` can be set when building, see `src/config.rs`:
+There is no ebuild yet, so you build it with `make`:
 
-    make CFG_EIX_USER=root CFG_ARCH_DEFAULT=amd64
+```sh
+git clone https://github.com/Gur0v/eix-rs
+cd eix-rs
+make CFG_ARCH_DEFAULT="$(portageq envvar ARCH)"
+```
 
-The tests are run with `make check`.
+It installs the same files as `app-portage/eix`, so unmerge that first. Unmerging also deletes
+`/var/cache/eix`. Run these as root, with the same `CFG_` variables as before:
 
-## Differences from the original
+```sh
+emerge --ask --unmerge app-portage/eix
+make install CFG_ARCH_DEFAULT="$(portageq envvar ARCH)"
+install -Dm644 tmpfiles.d/eix.conf /usr/lib/tmpfiles.d/eix.conf
+systemd-tmpfiles --create eix.conf    # also available on OpenRC
+eix-update
+```
 
-These are bugs of the original which are not reproduced:
+### Build options
 
-- Its MD5 sum is wrong for ebuilds with non-ASCII characters, so their metadata cache is ignored
-  and they are parsed or executed instead.
-- `--fuzzy` reads beyond the end of the shorter word and gets wrong distances for words of different length.
-- Cache method `eix::...` with a nonexistent overlay crashes.
-- An empty `EAPI_REGEX` prints a warning for every file which is no ebuild.
+| USE flag of `app-portage/eix` | Here |
+|---|---|
+| `sqlite` | on; disable with `make CARGOFLAGS=--no-default-features` |
+| `nls` | always on |
+| `doc` | `make install-doc` (without the generated HTML pages) |
 
-Text which is not valid UTF-8 is printed with replacement characters.
-There is no message with debugging hints after a segmentation fault.
+You can set `PREFIX` and `DESTDIR`. The other build-time defaults are listed in `src/config.rs`;
+set them as `CFG_<NAME>`.
+
+## Usage
+
+```sh
+eix vim                             # search by name
+eix -c -C app-editors               # list a category, compact
+eix -Iuc                            # installed packages with an upgrade
+eix -c --installed-with-use wayland # installed with USE=wayland
+eix -Ic --installed-from-overlay guru
+eix-update                          # rebuild the database
+eix-diff                            # what changed since the previous database
+```
+
+See `man eix` for the rest. Your `/etc/eixrc` and `~/.eixrc` work unchanged.
+
+## Differences from eix
+
+- Ebuilds with non-ASCII characters use their md5-cache. The original gets their checksum wrong,
+  so it parses or executes them.
+- `--fuzzy` uses the real Levenshtein distance, so its results differ.
+- Cache method `eix::<overlay>` doesn't crash if the overlay is missing.
+- An empty `EAPI_REGEX` doesn't warn about files that aren't ebuilds.
+- Invalid UTF-8 is printed with replacement characters.
+
+## Contributing
+
+Run `make check` before you send a patch, and use
+[Conventional Commits](https://www.conventionalcommits.org/).
+Please report bugs [here](https://github.com/Gur0v/eix-rs/issues), not to Gentoo or the original eix.
 
 ## License
 
-GNU General Public License v3 or later, see `LICENSE`. See `AUTHORS` for the authors of the original eix.
+GPL-3.0-or-later, see [LICENSE](LICENSE). Some files copied from eix carry their own GPL v2 notice.
+[AUTHORS](AUTHORS) lists the authors of the original eix.
