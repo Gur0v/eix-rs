@@ -2,6 +2,7 @@
 
 mod config;
 mod db;
+mod diff;
 mod drop_permissions;
 mod eix;
 mod eixrc;
@@ -21,6 +22,13 @@ fn main() {
     let os_args: Vec<_> = os_args.collect();
     let args: Vec<_> = os_args.iter().map(|a| a.to_string_lossy().into_owned()).collect();
     let program = path.trim_end_matches('/').rsplit('/').next().unwrap_or_default();
-    let status = eix::run(&args, program);
+    // The program is selected by the name under which it is called.
+    let lower = program.to_ascii_lowercase();
+    let is = |s: &str| lower.contains(s);
+    let status = if is("diff") {
+        diff::run(&args, program)
+    } else {
+        eix::run(&args, program)
+    };
     tk::fmt::exit(status);
 }

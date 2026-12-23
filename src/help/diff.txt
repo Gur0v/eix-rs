@@ -1,0 +1,19 @@
+Usage: %s [options] old-cache [new-cache]
+
+ -Q, --quick (toggle)    do (not) read unguessable slots of installed packages
+     --care              always read slots of installed packages
+     --deps-installed    always read deps of installed packages
+ -q, --quiet (toggle)    (no) output
+     --ansi              reset the ansi 256 color palette
+ -n, --nocolor           don't use colors in output
+ -F, --force-color       force colors on things that are not a terminal
+     --dump              dump variables to stdout
+     --dump-defaults     dump default values of variables
+     --print             print the expanded value of a variable
+     --known-vars        print all variable names known to --print
+
+ -h, --help              show a short help screen
+ -V, --version           show version-string
+
+This program is covered by the GNU General Public License. See COPYING for
+further information.
