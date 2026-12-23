@@ -2,6 +2,7 @@
 
 mod config;
 mod db;
+mod drop_permissions;
 mod eixrc;
 mod output;
 mod portage;
