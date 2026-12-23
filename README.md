@@ -40,6 +40,18 @@ systemd-tmpfiles --create eix.conf    # also available on OpenRC
 eix-update
 ```
 
+### Update after every sync
+
+To run `eix-update` after each `emerge --sync` or `emaint sync`, link `eix-postsync` into
+Portage's hook directory as root:
+
+```sh
+mkdir -p /etc/portage/postsync.d
+ln -s /usr/bin/eix-postsync /etc/portage/postsync.d/50-eix-postsync
+```
+
+It keeps the old database, so `eix-diff` can show you what the sync changed.
+
 ### Build options
 
 | USE flag of `app-portage/eix` | Here |
