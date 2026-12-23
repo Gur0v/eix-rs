@@ -6,6 +6,7 @@ mod diff;
 mod drop_permissions;
 mod eix;
 mod eixrc;
+mod header;
 mod output;
 mod portage;
 mod search;
@@ -27,6 +28,8 @@ fn main() {
     let is = |s: &str| lower.contains(s);
     let status = if is("diff") {
         diff::run(&args, program)
+    } else if is("header") {
+        header::run(&args, program)
     } else {
         eix::run(&args, program)
     };

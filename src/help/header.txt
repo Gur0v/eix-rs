@@ -1,0 +1,22 @@
+Usage: %s [-q] [-f FILE] [-s SEP] [-c|-C] [-l OV] [-p OV] [-o OV] ...
+Check whether eix database FILE has current format, and print label, path,
+or both of specified overlay OV in FILE, appending SEP to each data.
+All options can be used repeatedly: FILE and SEP are active until modified.
+FILE defaults to %s
+Note that this default for FILE is independent of the EIX_CACHEFILE variable,
+i.e. for usage in portable scripts you should always specify -f as one of the
+first options, e.g. as in this script snippet:
+	eval "$(eix-functions.sh)"; ReadFunctions
+	ReadVar EIX_CACHEFILE || die 'cache name not known'
+	%s -qf "$EIX_CACHEFILE" -c || die 'no current database'
+SEP defaults to the null character (to be distinguished from the empty string).
+For the case the OV is the empty string, the main overlay is printed (as if OV
+is 0), but if there is no overlay in file, no error (but empty data) is output.
+-c can be used to check only whether FILE has current format without producing
+any output. -C outputs the actual format number.
+After option -q no further output is made, usually (-C is exceptional here).
+So specify -q first if you want no output at all.
+The special option -h outputs this help text and quits.
+
+This program is covered by the GNU General Public License. See COPYING for
+further information.
