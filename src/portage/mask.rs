@@ -164,7 +164,7 @@ impl Mask {
                 self.slot = Some(cut(source));
             }
             if let Some(slot) = &mut self.slot {
-                self.subslot = Some(slot_subslot(slot)).filter(|s| !s.is_empty());
+                self.subslot = slot_subslot(slot);
             }
         } else {
             end = s.find('[').filter(|e| closed(s, *e));
@@ -337,6 +337,8 @@ mod tests {
         let m = |s| matches(MaskType::Mask, s);
         assert_eq!(m("cat/pkg").len(), 4);
         assert_eq!(m("=cat/pkg-1.0"), ["1.0"]);
+        assert_eq!(m("cat/pkg:1/x").len(), 2);
+        assert_eq!(m("cat/pkg:1/").len(), 0); // the subslot must be empty
         assert_eq!(m("~cat/pkg-1.0"), ["1.0", "1.0-r1"]);
         assert_eq!(m("=cat/pkg-1*"), ["1.0", "1.0-r1", "1.1"]);
         assert_eq!(m("=cat/pkg-1*1"), ["1.0-r1", "1.1"]);

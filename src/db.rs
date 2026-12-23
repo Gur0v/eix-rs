@@ -150,13 +150,13 @@ impl DbHeader {
             return Some(i);
         }
         if testmode & OVTEST_PATH != 0 {
-            if minimal == 0 && portdir.is_some_and(|p| same_filenames(name, p, true, false)) {
+            if minimal == 0 && portdir.is_some_and(|p| same_filenames(name, p, true, true)) {
                 return Some(0);
             }
             let first = if testmode & OVTEST_SAVED_PORTDIR != 0 { 0 } else { 1 };
             let path = |i: &usize| self.overlays[*i].path();
             if let Some(i) =
-                all.find(|i| *i >= first && same_filenames(name, path(i), true, false))
+                all.find(|i| *i >= first && same_filenames(name, path(i), true, true))
             {
                 return Some(i);
             }
@@ -373,6 +373,8 @@ impl Database {
         let mut v = Version::default();
         if hdr.version >= 36 {
             v.eapi = self.hash_string(&hdr.eapi_hash)?.to_string();
+        } else {
+            v.eapi = "0".to_string();
         }
         v.maskflags = self.num()? as u8;
         v.properties = self.byte()?;

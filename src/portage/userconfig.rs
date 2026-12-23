@@ -129,11 +129,13 @@ impl UserConfig {
     pub fn new(ps: &PortageSettings, profile: Option<CascadingProfile>) -> Self {
         let path = |name: &str| format!("{}/etc/portage/package.{name}", ps.eprefixconf);
         let mut pre = PreList::default();
+        let mut lines = Vec::new();
         for name in ["keywords", "accept_keywords"] {
             let file = path(name);
-            let mut lines = Vec::new();
+            // The lines read before an error are used with the next file.
             if pushback_lines(&file, &mut lines, true, true, 0).is_ok() {
                 pre.handle_file(&lines, &file, None, true, false);
+                lines.clear();
             }
         }
         let mut accept_keywords = MaskList::default();

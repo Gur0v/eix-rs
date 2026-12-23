@@ -198,9 +198,13 @@ impl SearchContext<'_> {
             });
             list
         });
+        let masks = list.get(p);
+        if masks.is_empty() {
+            return (0, 0); // As in the original, sets count only for packages which are also listed.
+        }
         let sets: BTreeSet<_> = p.versions.iter().flat_map(|v| &v.sets_indizes).collect();
         let set_names = &self.context.ps.set_names;
-        let masks = list.get(p).into_iter().filter(|m| m.have_match(p));
+        let masks = masks.into_iter().filter(|m| m.have_match(p));
         let set_masks = sets.into_iter().flat_map(|i| list.get_setname(&set_names[*i]));
         let (mut set, mut clear) = ((0, 0), (0, 0));
         for flag in masks.chain(set_masks).flat_map(|m| words(&m.keywords)) {

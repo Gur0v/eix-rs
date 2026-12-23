@@ -313,7 +313,10 @@ impl Package {
                 }
                 return false;
             }
-            if let Some(m) = self.versions.iter().find(|m| v.cmp_ext(m) == Equal) {
+            // An overlay which is not read yet counts as the main repository.
+            let key = v.overlay_key.get();
+            let same = |m: &&Version| m.overlay_key == key && v.cmp_basic(m) == Equal;
+            if let Some(m) = self.versions.iter().find(same) {
                 *v.slot.borrow_mut() = (m.slot.clone(), m.subslot.clone());
                 v.know_slot.set(true);
                 return true;

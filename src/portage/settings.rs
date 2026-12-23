@@ -293,8 +293,8 @@ impl PortageSettings {
             self.vars.insert("USE.make_conf".to_string(), u.clone());
         }
         if let Some(profile) = profile {
-            let both = [&profile].into_iter().chain(&make_conf);
-            self.vars.insert("USE".to_string(), join(both, "\n"));
+            let both = make_conf.map_or(profile.clone(), |m| format!("{profile}\n{m}"));
+            self.vars.insert("USE".to_string(), both);
             self.vars.insert("USE.profile".to_string(), profile);
         }
     }

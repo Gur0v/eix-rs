@@ -683,9 +683,15 @@ impl IUseSet {
 
     /// The names and flags in natural order
     pub fn natural(&self) -> Vec<(&str, u8)> {
-        let mut v: Vec<_> = self.0.iter().map(|(n, f)| (n.as_str(), *f)).collect();
-        v.sort_by(|a, b| natcmp(a.0, b.0));
-        v.dedup_by(|a, b| natcmp(a.0, b.0) == Ordering::Equal);
+        // As in the original, natcmp() is inconsistent for leading zeros, so sort_by() could panic,
+        // and of names which it takes for equal only the first remains.
+        let mut v: Vec<(&str, u8)> = Vec::with_capacity(self.0.len());
+        for (name, flags) in &self.0 {
+            let pos = v.partition_point(|x| natcmp(name, x.0) != Ordering::Less);
+            if pos == 0 || natcmp(v[pos - 1].0, name) == Ordering::Less {
+                v.insert(pos, (name, *flags));
+            }
+        }
         v
     }
 
@@ -826,6 +832,20 @@ mod tests {
         assert_eq!(v.parse(s, 1, &mut String::new()), Parsed::Ok, "{s}");
         assert_eq!(v.full(), s);
         v
+    }
+
+    #[test]
+    fn inconsistent_order() {
+        let mut v = [1, 3, 2, 0].repeat(20);
+        crate::tk::strutil::insertion_sort(&mut v, i32::cmp);
+        assert!(v.is_sorted());
+        // These flags have no consistent order: this must not panic.
+        let mut set = IUseSet::default();
+        (0..99).for_each(|i| set.insert_word(&format!("a{:0w$}", i * 37 % 99, w = i % 4)));
+        assert!(!set.natural().is_empty());
+        let mut set = IUseSet::default();
+        set.insert("a01 a2");
+        assert_eq!(set.as_vec(), ["a01"]);
     }
 
     #[test]

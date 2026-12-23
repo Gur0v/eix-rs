@@ -111,11 +111,17 @@ impl Reader {
 
     /// Read the data which is not specific to a version
     pub fn package_info(&mut self, env: &Env, file: &str, pkg: &mut Package) {
+        let flat = self.flat;
         self.with_vars(env, file, 5, |vars| {
-            let get = |k| vars.get(k).cloned().unwrap_or_default();
-            pkg.homepage = get("HOMEPAGE");
-            pkg.licenses = get("LICENSE");
-            pkg.desc = get("DESCRIPTION");
+            // Lines missing in a flat file do not erase the data of a previous overlay.
+            let set = |k, field: &mut String| match vars.get(k) {
+                Some(v) => field.clone_from(v),
+                None if flat => {}
+                None => field.clear(),
+            };
+            set("HOMEPAGE", &mut pkg.homepage);
+            set("LICENSE", &mut pkg.licenses);
+            set("DESCRIPTION", &mut pkg.desc);
         });
     }
 }

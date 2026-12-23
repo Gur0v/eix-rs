@@ -15,7 +15,7 @@ use crate::portage::vardb::VarDbPkg;
 use crate::portage::version::{Parsed, USE_DEPEND, USE_REQUIRED_USE, USE_SRC_URI};
 use crate::search::algorithm::sort_by_distance;
 use crate::search::cli::{ARG_OPTIONS, OPTIONS, parse_cli, read_pipe};
-use crate::search::packagetest::{PackageTest, SearchContext};
+use crate::search::packagetest::{PackageTest, SearchContext, field};
 use crate::tk::args::{Kind, Opt, opt, read_args};
 use crate::tk::color::{self, ansi_palette, print_palette};
 use crate::tk::files::{pushback_files, pushback_lines};
@@ -437,6 +437,7 @@ pub fn run(args: &[String], program: &str) -> i32 {
     let pipe_test = marked_list.is_some().then(|| {
         let mut test = PackageTest::default();
         test.marked = true;
+        test.field = field::CATEGORY_NAME;
         test.finalize(&rc, "");
         test
     });

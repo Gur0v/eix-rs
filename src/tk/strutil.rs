@@ -62,12 +62,10 @@ pub fn optional_append(s: &mut String, c: char) {
 
 /// Split "slot/subslot" in place; slot "0" becomes empty. Returns the subslot.
 /// A subslot "0" is dropped; this is only appropriate for masks.
-pub fn slot_subslot(slot: &mut String) -> String {
-    let mut sub = String::new();
+pub fn slot_subslot(slot: &mut String) -> Option<String> {
+    let mut sub = None;
     if let Some(sep) = slot.find('/') {
-        if &slot[sep + 1..] != "0" {
-            sub = slot[sep + 1..].to_string();
-        }
+        sub = Some(slot[sep + 1..].to_string()).filter(|s| s != "0");
         slot.truncate(sep);
     }
     if slot == "0" {
@@ -281,6 +279,23 @@ pub fn is_valid_pkgpath(c: char) -> bool {
 /// Number of characters of an UTF-8 string.
 pub fn utf8size(s: &str) -> usize {
     s.chars().count()
+}
+
+/// Sort like std::sort for up to 16 elements. Unlike sort_by() this cannot panic if the order is
+/// inconsistent, which happens for versions with garbage.
+// shortcut: quadratic time, use a merge sort if thousands of versions must be sorted
+pub fn insertion_sort<T>(v: &mut [T], cmp: impl Fn(&T, &T) -> Ordering) {
+    for i in 1..v.len() {
+        if cmp(&v[i], &v[0]) == Ordering::Less {
+            v[..=i].rotate_right(1);
+            continue;
+        }
+        let mut j = i;
+        while j > 1 && cmp(&v[j], &v[j - 1]) == Ordering::Less {
+            v.swap(j, j - 1);
+            j -= 1;
+        }
+    }
 }
 
 /// Natural order: sequences of digits are compared as numbers.

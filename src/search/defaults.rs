@@ -8,6 +8,16 @@ use crate::search::packagetest::field::*;
 use crate::tk::fmt::tr;
 use crate::tk::regex::Regex;
 use crate::tk::strutil::split_escaped;
+use std::cell::OnceCell;
+
+/// The fields for |, &, and !, the pattern, and None for the algorithm "error"
+type AlgorithmRule = ([u32; 3], Regex, Option<Kind>);
+
+thread_local! {
+    // The variables are parsed only once so that errors are not repeated.
+    static FIELDS: OnceCell<Vec<(Regex, u32)>> = const { OnceCell::new() };
+    static ALGORITHMS: OnceCell<Vec<AlgorithmRule>> = const { OnceCell::new() };
+}
 
 /// The name in lowercase if it is completely in uppercase or lowercase
 fn lowercase(s: &str) -> String {
@@ -79,17 +89,21 @@ pub fn default_fuzzy(rc: &EixRc) -> Kind {
     Kind::Fuzzy(rc.get_integer("LEVENSHTEIN_DISTANCE") as usize)
 }
 
-pub fn default_field(rc: &EixRc, pattern: &str) -> u32 {
-    let spec = split_escaped(&rc.get("DEFAULT_MATCH_FIELD"));
-    // All fields are parsed first in order to report errors.
-    let fields: Vec<_> = spec
+fn parse_fields(rc: &EixRc) -> Vec<(Regex, u32)> {
+    split_escaped(&rc.get("DEFAULT_MATCH_FIELD"))
         .chunks(2)
         .map(|pair| {
             let (regex, name) = if let [r, n] = pair { (r.as_str(), n) } else { ("", &pair[0]) };
             (Regex::new(regex, 0), name2field(name, true))
         })
-        .collect();
-    let field = fields.iter().find(|f| f.0.is_match(pattern)).map_or(NAME, |f| f.1);
+        .collect()
+}
+
+pub fn default_field(rc: &EixRc, pattern: &str) -> u32 {
+    let field = FIELDS.with(|f| {
+        let fields = f.get_or_init(|| parse_fields(rc));
+        fields.iter().find(|f| f.0.is_match(pattern)).map_or(NAME, |f| f.1)
+    });
     if field == NONE {
         die!(
             tr("cannot autodetect match field for search string \"%s\"\n\
@@ -116,39 +130,39 @@ fn field_specification(spec: &str) -> [u32; 3] {
     fields
 }
 
-pub fn default_algorithm(rc: &EixRc, pattern: &str, field: u32) -> Kind {
-    let spec = split_escaped(&rc.get("DEFAULT_MATCH_ALGORITHM"));
-    let mut found = None;
-    for pair in spec.chunks(2) {
-        let [expression, name] = pair else {
-            let default = name2algorithm(rc, &pair[0]);
-            found = found.or(Some(default));
-            break;
-        };
-        let mut regex = expression.as_str();
-        let mut fields = [NONE; 3];
-        if let Some(rest) = expression.strip_prefix('(') {
-            if let Some((s, r)) = rest.split_once(')') {
-                regex = r;
-                fields = field_specification(s);
-            } else {
-                let msg = tr("closing ')' missing in \"%s\" in DEFAULT_MATCH_ALGORITHM");
-                say_error!(msg, expression);
-            }
-        }
-        let regex = Regex::new(regex, 0);
-        let algorithm = name2algorithm(rc, name);
-        let [or, and, not] = fields;
-        if found.is_none()
-            && (or == NONE || or & field != NONE)
-            && and & field == and
-            && (not == NONE || field & !not == NONE)
-            && regex.is_match(pattern)
-        {
-            found = Some(algorithm);
+fn parse_algorithm(rc: &EixRc, pair: &[String]) -> AlgorithmRule {
+    let [expression, name] = pair else {
+        return ([NONE; 3], Regex::new("", 0), name2algorithm(rc, &pair[0]));
+    };
+    let mut regex = expression.as_str();
+    let mut fields = [NONE; 3];
+    if let Some(rest) = expression.strip_prefix('(') {
+        if let Some((s, r)) = rest.split_once(')') {
+            regex = r;
+            fields = field_specification(s);
+        } else {
+            let msg = tr("closing ')' missing in \"%s\" in DEFAULT_MATCH_ALGORITHM");
+            say_error!(msg, expression);
         }
     }
-    let Some(algorithm) = found.unwrap_or(Some(Kind::Regex)) else {
+    (fields, Regex::new(regex, 0), name2algorithm(rc, name))
+}
+
+pub fn default_algorithm(rc: &EixRc, pattern: &str, field: u32) -> Kind {
+    let matches = |([or, and, not], regex, _): &&AlgorithmRule| {
+        (*or == NONE || or & field != NONE)
+            && and & field == *and
+            && (*not == NONE || field & !not == NONE)
+            && regex.is_match(pattern)
+    };
+    let found = ALGORITHMS.with(|a| {
+        let rules = a.get_or_init(|| {
+            let spec = split_escaped(&rc.get("DEFAULT_MATCH_ALGORITHM"));
+            spec.chunks(2).map(|pair| parse_algorithm(rc, pair)).collect()
+        });
+        rules.iter().find(matches).map_or(Some(Kind::Regex), |r| r.2)
+    });
+    let Some(algorithm) = found else {
         die!(
             tr("cannot autodetect match algorithm for search string \"%s\"\n\
                 Specify some explicitly, e.g. --regex, --pattern, --exact, etc."),

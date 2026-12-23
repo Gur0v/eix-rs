@@ -95,7 +95,7 @@ pub fn read_args(argv: &[String], table: &[Opt]) -> Vec<Param> {
                     remain -= 1;
                     break;
                 }
-                let Some(o) = table.iter().find(|o| o.short == c as i32) else {
+                let Some(o) = table.iter().find(|o| c.is_ascii() && o.short == c as i32) else {
                     die!(tr("unknown option -%s"), c);
                 };
                 params.push(Param::Opt(o.short));

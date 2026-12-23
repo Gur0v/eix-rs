@@ -9,7 +9,7 @@ use crate::tk::args::{Kind::*, Param, opt, read_args};
 use crate::tk::files::pushback_lines;
 use crate::tk::fmt::{out, tr};
 use crate::tk::parseerror::ParseError;
-use crate::tk::strutil::{explode_atom, trim, words};
+use crate::tk::strutil::{explode_atom, insertion_sort, trim, words};
 use crate::{die, f, say, say_error};
 use std::cell::Cell;
 use std::ffi::{CString, OsString};
@@ -201,7 +201,7 @@ pub fn versionsort(args: &[String]) -> i32 {
         return 0;
     }
     let mut versions: Vec<_> = args.iter().map(|s| version(s)).collect();
-    versions.sort_by(|a, b| a.cmp_basic(b));
+    insertion_sort(&mut versions, BasicVersion::cmp_basic);
     versions.iter().for_each(|v| say!("%s", v.full()));
     0
 }

@@ -347,7 +347,7 @@ pub fn parse_cli(
             "upgrade+" => t.upgrade = Some(LocalMode::Local),
             "upgrade-" => t.upgrade = Some(LocalMode::NonLocal),
             "binary" => t.binarynum = 1,
-            "multi-binary" => t.binarynum = next_arg(true).map_or(2, atou),
+            "multi-binary" => t.binarynum = next_arg(true).map_or(2, |n| u64::from(atou(n) as u16)),
             "world" => t.world = true,
             "world-file" => (t.world, t.world_only_file) = (true, true),
             "world-set" => t.worldset = true,

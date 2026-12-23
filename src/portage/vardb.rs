@@ -8,7 +8,9 @@ use crate::portage::version::{
 };
 use crate::say_error;
 use crate::tk::files::{get_mtime, pushback_lines, scandir};
-use crate::tk::strutil::{WordSet, atos, explode_atom, join, slot_subslot_full, words};
+use crate::tk::strutil::{
+    WordSet, atos, explode_atom, insertion_sort, join, slot_subslot_full, words,
+};
 use std::cell::{Cell, OnceCell, RefCell};
 use std::cmp::Ordering;
 use std::collections::HashMap;
@@ -143,7 +145,7 @@ impl VarDbPkg {
         }
         ret.into_iter()
             .map(|(name, mut v)| {
-                v.sort_by(|a, b| a.cmp_basic(b));
+                insertion_sort(&mut v, |a, b| a.cmp_basic(b));
                 (name, Rc::new(v))
             })
             .collect()

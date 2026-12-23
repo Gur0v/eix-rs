@@ -2,7 +2,7 @@
 
 use std::ffi::{CStr, CString, c_char, c_int, c_ulong};
 use std::fmt::Display;
-use std::io::Write;
+use std::io::{IsTerminal, Write};
 use std::sync::Mutex;
 
 unsafe extern "C" {
@@ -127,6 +127,14 @@ pub fn flush() {
 }
 
 pub fn err(s: &str) {
+    if std::io::stdout().is_terminal() {
+        // Complete lines must appear on the terminal before a later error.
+        let mut buf = STDOUT.lock().unwrap();
+        let end = buf.iter().rposition(|c| *c == b'\n').map_or(0, |i| i + 1);
+        let rest = buf.split_off(end);
+        write_out(&mut buf);
+        *buf = rest;
+    }
     let _ = std::io::stderr().write_all(s.as_bytes());
 }
 

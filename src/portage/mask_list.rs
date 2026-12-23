@@ -292,7 +292,7 @@ impl PreList {
             }
             last_file = e.file;
             if name.starts_with('#') {
-                match e.line[1].strip_prefix('#') {
+                match e.line.get(1).and_then(|l| l.strip_prefix('#')) {
                     Some(comment) => comments.add(comment),
                     None => comments = Comments::default(),
                 }
@@ -337,5 +337,7 @@ mod tests {
         assert_eq!(keywords, ["3", "1 2", "1 2"]);
         assert_eq!(masks[1].comments.as_ref().unwrap()[0], "why");
         assert_eq!(list.get(&Package::new("a", "c")).len(), 1);
+        assert!(pre.handle_file(&["#a/b".to_string()], "", None, true, false));
+        pre.initialize(&mut list, MaskType::Mask, &ParseError { tacit: false }, |_, _| panic!());
     }
 }

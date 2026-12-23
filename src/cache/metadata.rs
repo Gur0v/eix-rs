@@ -53,7 +53,7 @@ impl Metadata {
                 (false, false) if has("md5") => (Md5, false),
                 _ if has("md5") && path.is_some() => (Md5, false),
                 (flat, _) if has("md5") => (Md5Or, flat),
-                (flat, assign) => (Metadata, flat || !(assign || star)),
+                (flat, assign) => (Metadata, !(assign && !flat || star)),
             }
         } else if has("repo") && (has("flat") || has("assign")) {
             (Repository, has("flat"))
@@ -205,6 +205,8 @@ mod tests {
         for (name, expected) in [
             ("metadata", "metadata-flat"),
             ("metadata*", "metadata-assign"),
+            ("metadata-flat*", "metadata-assign"),
+            ("metadata-flat-assign", "metadata-flat"),
             ("metadata-md5", "metadata-md5"),
             ("METADATA-md5-or-flat", "metadata-md5-or-flat"),
             ("metadata-md5-or-assign:/x", "metadata-md5:/x"),

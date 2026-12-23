@@ -141,7 +141,7 @@ fn append_space(s: &mut OutputString) {
     }
 }
 
-fn parse_termdark(termdark: &str) -> (Vec<Regex>, Vec<(bool, bool)>) {
+fn parse_termdark(termdark: &str) -> (Vec<String>, Vec<(bool, bool)>) {
     let terms = split_escaped(termdark);
     let (mut regexp, mut modes) = (Vec::new(), Vec::new());
     for pair in terms.chunks(2) {
@@ -156,7 +156,7 @@ fn parse_termdark(termdark: &str) -> (Vec<Regex>, Vec<(bool, bool)>) {
         if pair.len() == 1 {
             return (regexp, modes);
         }
-        regexp.push(Regex::new(&pair[0], 0));
+        regexp.push(pair[0].clone());
     }
     modes.push((true, true));
     (regexp, modes)
@@ -168,7 +168,8 @@ fn is_dark(rc: &EixRc, term: &str) -> bool {
         return dark != 0;
     }
     let (regexp, modes) = parse_termdark(&rc.get("TERM_DARK"));
-    let i = regexp.iter().position(|r| r.is_match(term)).unwrap_or(regexp.len());
+    let matches = |r: &String| Regex::new(r, 0).is_match(term);
+    let i = regexp.iter().position(matches).unwrap_or(regexp.len());
     let (dark, check) = modes[i];
     let colorfgbg = rc.get("COLORFGBG");
     if check && !colorfgbg.is_empty() {

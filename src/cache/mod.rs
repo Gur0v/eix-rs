@@ -197,10 +197,10 @@ pub fn add_cache(
     method: String,
     overrides: &[(String, String)],
 ) -> Result<(), String> {
-    if caches.iter().any(|c| same_filenames(path, &c.repo.path, false, false)) {
+    if caches.iter().any(|c| same_filenames(path, &c.repo.path, false, true)) {
         return Ok(());
     }
-    let name = overrides.iter().rfind(|o| same_filenames(&o.0, path, true, false));
+    let name = overrides.iter().rfind(|o| same_filenames(&o.0, path, true, true));
     let name = name.map_or(&method, |o| &o.1);
     let Some(method) = Method::new(name, rc) else {
         let msg = crate::tk::fmt::tr("unknown cache %s for directory %s");
