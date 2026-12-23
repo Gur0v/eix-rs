@@ -11,6 +11,7 @@ mod output;
 mod portage;
 mod search;
 mod tk;
+mod tools;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -28,8 +29,14 @@ fn main() {
     let is = |s: &str| lower.contains(s);
     let status = if is("diff") {
         diff::run(&args, program)
+    } else if is("drop") || is("perm") {
+        tools::drop_permissions_and_exec(os_args, program)
+    } else if is("mask") {
+        tools::masked_packages(&args, program)
     } else if is("header") {
         header::run(&args, program)
+    } else if is("vers") {
+        tools::versionsort(&args)
     } else {
         eix::run(&args, program)
     };

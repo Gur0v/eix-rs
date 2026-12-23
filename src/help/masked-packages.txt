@@ -1,0 +1,15 @@
+Usage: %s [options] category/name-version[:slot][::repo] ...
+Output all arguments matching a list of mask
+Options:
+ -h, --help               show a short help screen
+ -q, --quiet (toggle)     do not output matching arguments, but exit with
+                          success only if at least one argument matches.
+ -Q, --nowarn (toggle)    suppress some warnings for bad syntax.
+ -m, --mask MASK          add MASK to the list of masks
+ -f, --file FILENAME      add masks from file FILENAME.
+ -F, --read-file FILENAME read args as words from file FILENAME.
+Directories are read recursively.
+An empty/omitted filename means standard input.
+
+This program is covered by the GNU General Public License. See COPYING for
+further information.

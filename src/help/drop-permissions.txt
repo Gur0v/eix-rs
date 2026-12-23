@@ -1,0 +1,7 @@
+Usage: %s [--] command [arguments]
+Executes "command [arguments]" with the permissions according to the eix
+variables EIX_USER, EIX_GROUP, EIX_UID, and EIX_GID,
+honouring REQUIRE_DROP and NODROP_FATAL.
+
+This program is covered by the GNU General Public License. See COPYING for
+further information.
