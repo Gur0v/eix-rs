@@ -1,0 +1,20 @@
+[package]
+name = "eix"
+version = "0.37.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "Search and query ebuilds, a Rust port of eix"
+repository = "https://github.com/Gur0v/eix-rs"
+
+[features]
+default = ["sqlite"]
+# Read portage's sqlite metadata caches; links against the system libsqlite3.
+sqlite = []
+
+[dependencies]
+libc = "0.2"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+panic = "abort"
