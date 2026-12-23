@@ -3,6 +3,7 @@
 mod config;
 mod db;
 mod eixrc;
+mod output;
 mod portage;
 mod tk;
 
