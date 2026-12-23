@@ -258,7 +258,8 @@ Replace() {
 }
 
 SourcePush() {
-	eixf_source=`push.sh 2>/dev/null` || die \
+	eixf_source=`push.sh 2>/dev/null \
+		|| cat '@EPREFIX_DEFAULT@/usr/share/push/push.sh' 2>/dev/null` || die \
 "`gettext 'push.sh from https://github.com/vaeth/push/ is needed'`"
 	eval "$eixf_source"
 }
@@ -274,7 +275,8 @@ CheckQuoter() {
 }
 
 SourceQuoterPiper() {
-	eixf_source=`quoter_pipe.sh 2>/dev/null` || die \
+	eixf_source=`quoter_pipe.sh 2>/dev/null \
+		|| cat '@EPREFIX_DEFAULT@/usr/share/quoter/quoter_pipe.sh' 2>/dev/null` || die \
 "`gettext 'quoter_pipe.sh from https://github.com/vaeth/quoter/ is needed'`"
 	eval "$eixf_source"
 }

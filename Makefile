@@ -33,7 +33,7 @@ SCRIPTS = eix-etcat eix-installed eix-installed-after eix-postsync eix-remote ei
 LINKS = eix-diff eix-drop-permissions eix-header eix-update masked-packages versionsort
 LANGUAGES = de ru
 
-CFG_SUBST = SYSCONFDIR PORTDIR_CACHE_METHOD EIX_CACHEFILE EIX_PREVIOUS EIX_REMOTECACHEFILE1 \
+CFG_SUBST = SYSCONFDIR EPREFIX_DEFAULT PORTDIR_CACHE_METHOD EIX_CACHEFILE EIX_PREVIOUS EIX_REMOTECACHEFILE1 \
 	EIX_REMOTECACHEFILE2 EIX_REMOTEARCHIVE1 EIX_REMOTEARCHIVE2 LEVENSHTEIN_DISTANCE_DEFAULT
 SUBST = sed $(foreach v,$(CFG_SUBST),-e 's|@$(v)@|$(CFG_$(v))|g') \
 	-e 's|@BINDIR@|$(BINDIR)|g' -e 's|@USE_NLS@|yes|g' -e 's|@TEXTDOMAIN@|eix|g' \
