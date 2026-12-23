@@ -1,5 +1,6 @@
 //! eix: Search and query ebuilds; this is a port of the original program in C++.
 
+mod cache;
 mod config;
 mod db;
 mod diff;
@@ -12,6 +13,7 @@ mod portage;
 mod search;
 mod tk;
 mod tools;
+mod update;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -29,6 +31,8 @@ fn main() {
     let is = |s: &str| lower.contains(s);
     let status = if is("diff") {
         diff::run(&args, program)
+    } else if is("update") {
+        update::run(&args, program)
     } else if is("drop") || is("perm") {
         tools::drop_permissions_and_exec(os_args, program)
     } else if is("mask") {

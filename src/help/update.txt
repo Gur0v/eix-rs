@@ -1,0 +1,30 @@
+Usage: %s [options]
+
+ -h, --help              show a short help screen
+ -V, --version           show version-string
+     --dump              show eixrc-variables
+     --dump-defaults     show default eixrc-variables
+     --print             print the expanded value of a variable
+     --known-vars        print all variable names known to --print
+ -H, --nostatus          don't update status line
+ -n, --nocolor           don't use "colors" (percentage) in output
+     --force-status      always output status line
+ -F, --force-color       force "color" even if output is no terminal
+ -v, --verbose           output used cache method for each ebuild
+
+ -q, --quiet             produce no output
+
+ -o  --output            output to another file than %s
+                         In addition, all permission checks are omitted.
+ -x  --exclude-overlay   exclude matching overlays from the update-process.
+                         Note that you can also exclude PORTDIR
+                         using this option.
+
+ -a  --add-overlay       add an overlay to the update-process.
+
+ -m  --override-method   override cache method for matching overlays.
+
+ -r  --repo-name         set label for matching overlay.
+
+This program is covered by the GNU General Public License. See COPYING for
+further information.
