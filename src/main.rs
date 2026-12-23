@@ -5,6 +5,7 @@ mod db;
 mod eixrc;
 mod output;
 mod portage;
+mod search;
 mod tk;
 
 fn main() {}
