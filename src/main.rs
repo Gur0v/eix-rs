@@ -3,10 +3,24 @@
 mod config;
 mod db;
 mod drop_permissions;
+mod eix;
 mod eixrc;
 mod output;
 mod portage;
 mod search;
 mod tk;
 
-fn main() {}
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+fn main() {
+    // SAFETY: This is called before any other output; writing into a closed pipe should terminate.
+    unsafe { libc::signal(libc::SIGPIPE, libc::SIG_DFL) };
+    tk::fmt::init_i18n();
+    let mut os_args = std::env::args_os();
+    let path = os_args.next().unwrap_or_default().to_string_lossy().into_owned();
+    let os_args: Vec<_> = os_args.collect();
+    let args: Vec<_> = os_args.iter().map(|a| a.to_string_lossy().into_owned()).collect();
+    let program = path.trim_end_matches('/').rsplit('/').next().unwrap_or_default();
+    let status = eix::run(&args, program);
+    tk::fmt::exit(status);
+}
